@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mastgate - Relay Filter</title>
+
+<style>
+:root{
+  --bg:#0b0f19;
+  --panel:#111827cc;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --good:#22c55e;
+  --bad:#ef4444;
+  --accent:#7c3aed;
+  --glow:0 0 25px rgba(124,58,237,.35);
+}
+
+*{
+  box-sizing:border-box;
+  font-family:system-ui,sans-serif;
+}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 20% 20%, #1e1b4b, transparent 40%),
+    radial-gradient(circle at 80% 30%, #3b0764, transparent 45%),
+    var(--bg);
+  color:var(--text);
+}
+
+header{
+  padding:30px;
+  text-align:center;
+}
+
+h1{
+  margin:0;
+  font-size:28px;
+}
+
+.subtitle{
+  color:var(--muted);
+  margin-top:6px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  padding:20px 30px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;
+  padding:16px;
+  box-shadow:var(--glow);
+}
+
+.value{
+  font-size:26px;
+  font-weight:700;
+}
+
+.label{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:6px;
+}
+
+.good{ color:var(--good); }
+.bad{ color:var(--bad); }
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  padding:0 30px 30px;
+}
+
+.panel{
+  background:var(--panel);
+  border-radius:14px;
+  padding:16px;
+  border:1px solid rgba(255,255,255,.08);
+}
+
+h2{
+  font-size:14px;
+  margin-bottom:12px;
+  color:#cbd5e1;
+}
+
+.item{
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,.03);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.title{
+  font-weight:600;
+}
+
+form{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+input{
+  flex:1;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);
+  background:#0f172a;
+  color:white;
+  outline:none;
+}
+
+.btn{
+  background:var(--accent);
+  color:white;
+  border:none;
+  padding:6px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover{
+  opacity:.85;
+}
+
+.btn-danger{
+  background:var(--bad);
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  color:var(--muted);
+  font-size:12px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(420px,1fr));
+    gap:24px;
+    padding:24px;
+}
+
+@media (max-width:900px){
+    .grid{
+        grid-template-columns:1fr;
+        padding:16px;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+        padding:16px;
+    }
+}
+
+@media (max-width:550px){
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    header{
+        padding:20px;
+    }
+
+    h1{
+        font-size:34px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Mastgate</h1>
+  <div class="subtitle">A Fediverse Relay Filter</div>
+</header>
+
+<section class="stats">
+
+  <div class="card">
+    <div class="value"><%= tot_reqs %></div>
+    <div class="label">Total /inbox Requests</div>
+  </div>
+
+  <div class="card">
+    <div class="value good"><%= tot_acc %></div>
+    <div class="label">Accepted Requests</div>
+  </div>
+
+  <div class="card">
+    <div class="value bad"><%= tot_rej %></div>
+    <div class="label">Rejected Requests</div>
+  </div>
+
+  <div class="card">
+    <div class="value"><%= list_of_relays.length %></div>
+    <div class="label">Active Relays</div>
+  </div>
+
+</section>
+
+<section class="grid">
+
+  <!-- RELAYS -->
+  <div class="panel">
+    <h2>Fediverse Relays</h2>
+
+    <form id="relayForm">
+      <input
+        id="relayInput"
+        type="text"
+        placeholder="relay.example.org"
+        required
+      />
+      <button class="btn" type="submit">Add</button>
+    </form>
+
+    <% list_of_relays.forEach((relay) => { %>
+      <div class="item">
+        <div class="title"><%= relay %></div>
+
+        <button
+          class="btn btn-danger"
+          onclick="deleteRelay('<%= relay %>')">
+          Delete
+        </button>
+      </div>
+    <% }) %>
+
+  </div>
+
+  <!-- DOMAINS -->
+  <div class="panel">
+    <h2>Allowed Domains</h2>
+
+    <form id="domainForm">
+      <input
+        id="domainInput"
+        type="text"
+        placeholder="example.com"
+        required
+      />
+      <button class="btn" type="submit">Add</button>
+    </form>
+
+    <% list_of_allowed_domains.forEach((domain) => { %>
+      <div class="item">
+        <div class="title"><%= domain %></div>
+
+        <button
+          class="btn btn-danger"
+          onclick="deleteDomain('<%= domain %>')">
+          Remove
+        </button>
+      </div>
+    <% }) %>
+
+  </div>
+
+</section>
+
+<footer>
+  Mastgate - 2026 © All rights reserved
+</footer>
+
+<script>
+async function addRelay(relayDomain) {
+  const response = await fetch(
+    "/mastgate/api/relay",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        relay_domain: relayDomain
+      })
+    }
+  );
+
+  if (!response.ok) {
+    alert("Failed to add relay.");
+    return;
+  }
+
+  location.reload();
+}
+
+async function deleteRelay(relayDomain) {
+  if (!confirm(`Delete relay "${relayDomain}"?`))
+    return;
+
+  const response = await fetch(
+    `/mastgate/api/relay/${encodeURIComponent(relayDomain)}`,
+    {
+      method: "DELETE"
+    }
+  );
+
+  if (!response.ok) {
+    alert("Failed to delete relay.");
+    return;
+  }
+
+  location.reload();
+}
+
+async function addDomain(domain) {
+  const response = await fetch(
+    "/mastgate/api/domain",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        domain: domain
+      })
+    }
+  );
+
+  if (!response.ok) {
+    alert("Failed to add domain.");
+    return;
+  }
+
+  location.reload();
+}
+
+async function deleteDomain(domain) {
+  if (!confirm(`Delete domain "${domain}"?`))
+    return;
+
+  const response = await fetch(
+    `/mastgate/api/domain/${encodeURIComponent(domain)}`,
+    {
+      method: "DELETE"
+    }
+  );
+
+  if (!response.ok) {
+    alert("Failed to delete domain.");
+    return;
+  }
+
+  location.reload();
+}
+
+document.getElementById("relayForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const relay = document.getElementById("relayInput").value.trim();
+
+  if (!relay)
+    return;
+
+  await addRelay(relay);
+});
+
+document.getElementById("domainForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const domain = document.getElementById("domainInput").value.trim();
+
+  if (!domain)
+    return;
+
+  await addDomain(domain);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+services:
+  mastgate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mastgate-app
+    ports:
+      - "3102:${PORT}"
+    restart: unless-stopped
+    volumes:
+      - "./db:/app/db"
