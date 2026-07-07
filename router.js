@@ -1,5 +1,5 @@
 import { GeneralCache } from './cache.js';
-import { isGoingToMastGate, keyIdBelongsToRelay, isOriginalActorDomainAllowed, tryGetKeyIdFromSignatureHeader  } from './logic.js';
+import { isGoingToMastGate, keyIdBelongsToRelay, isOriginalActorDomainAllowed, tryGetKeyIdFromSignatureHeader, isAcceptActivity, getOriginalActorDomain  } from './logic.js';
 import axios from "axios";
 
 export async function canPassToProxy(originalReq, bodyStream, res){
@@ -19,28 +19,39 @@ export async function canPassToProxy(originalReq, bodyStream, res){
         return false
     }
     if(originalReq.url.includes("/inbox") && originalReq.method == "POST"){
-        let tot_reqs = GeneralCache.get("tot_reqs")
-        GeneralCache.set("tot_reqs", !tot_reqs ? 1 : tot_reqs+1)
-    
         let chunks = [];
         for await (const chunk of bodyStream) {
             chunks.push(chunk);
         }
         let staticBody = Buffer.concat(chunks);
+        if(isAcceptActivity(staticBody)){
+            return true;
+        }
 
+        let printer = ""
         let keyId = tryGetKeyIdFromSignatureHeader(originalReq)
-        if(
-            (keyId && keyIdBelongsToRelay(keyId)) &&
-            !(await isOriginalActorDomainAllowed(staticBody))
-        ){
-            res.writeHead(200);
-            res.end("OK");
-            let tot_rej = GeneralCache.get("tot_rej")
-            GeneralCache.set("tot_rej", !tot_rej ? 1 : tot_rej+1)
-            return false
-        } else {
-            let tot_acc = GeneralCache.get("tot_acc")
-            GeneralCache.set("tot_acc", !tot_acc ? 1 : tot_acc+1)
+        if (keyId && (await keyIdBelongsToRelay(keyId))) {
+            
+            let tot_reqs = GeneralCache.get("tot_reqs")
+            GeneralCache.set("tot_reqs", !tot_reqs ? 1 : tot_reqs+1)
+            printer += "[RELAY] " + keyId + " "
+            
+            let actorDomain = getOriginalActorDomain(staticBody)
+            
+            if(!(await isOriginalActorDomainAllowed(actorDomain))){
+                printer += "[DOMAIN] " + (actorDomain? actorDomain : "N/A")
+                console.log("[[REJECTED]] " + printer)
+                res.writeHead(200);
+                res.end("OK");
+                let tot_rej = GeneralCache.get("tot_rej")
+                GeneralCache.set("tot_rej", !tot_rej ? 1 : tot_rej+1)
+                return false
+            } else {
+                printer += "[DOMAIN] " + (actorDomain ? actorDomain : "N/A") 
+                console.log("[[ACCEPTED]] " + printer)
+                let tot_acc = GeneralCache.get("tot_acc")
+                GeneralCache.set("tot_acc", !tot_acc ? 1 : tot_acc+1)
+            }
         }
     }
     return true

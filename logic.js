@@ -23,24 +23,48 @@ export async function keyIdBelongsToRelay(keyId){
     return false
 }
 
-export async function isOriginalActorDomainAllowed(body){
+export function isAcceptActivity(body){
     if(!body) return false
-    
     let parsed = JSON.parse(body)
     if(!parsed || parsed == "") return false
 
-    let url = ""
-    try {
-        url = new URL(parsed.actor);
-    }catch(e){
-        console.log("could not parse original actor URL " + e )
-        return false
+    if(parsed.type == "Accept") {
+        return true
     }
+    return false
+}
+
+export async function isOriginalActorDomainAllowed(domain){
+    if(!domain) return false 
+
     let allowedDomains = await getAllDomains()
     for(let allowedDomain of allowedDomains){
-        if(allowedDomain == url.hostname){
+        if(allowedDomain == domain){
             return true
         }
     }
     return false
+}
+
+export function getOriginalActorDomain(body){
+    if(!body) return undefined
+    
+    let parsed = JSON.parse(body)
+    if(!parsed || parsed == "") return undefined
+
+    let urlUsed = ""
+    if((parsed.type == "Announce") && (typeof parsed.object == "string")) {
+        urlUsed = parsed.object
+    } else {
+        urlUsed = parsed.actor 
+    }
+
+    let url = ""
+    try {
+        url = new URL(urlUsed);
+    }catch(e){
+        console.log("could not parse original actor URL " + e )
+        return undefined
+    }
+    return url.hostname
 }
