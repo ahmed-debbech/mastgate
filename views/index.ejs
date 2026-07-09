@@ -182,6 +182,11 @@ footer{
         font-size:34px;
     }
 }
+
+.count{
+  color:#94a3b8;
+  margin-right:6px;
+}
 </style>
 </head>
 
@@ -234,11 +239,14 @@ footer{
 
     <% list_of_relays.forEach((relay) => { %>
       <div class="item">
-        <div class="title"><%= relay %></div>
+        <div class="title">
+          <span class="count">[<%= relay.actions %>]</span>
+          <%= relay.name %>
+        </div>
 
         <button
           class="btn btn-danger"
-          onclick="deleteRelay('<%= relay %>')">
+          onclick="deleteRelay('<%= relay.name %>')">
           Delete
         </button>
       </div>
@@ -262,11 +270,14 @@ footer{
 
     <% list_of_allowed_domains.forEach((domain) => { %>
       <div class="item">
-        <div class="title"><%= domain %></div>
+        <div class="title">
+          <span class="count">[<%= domain.actions %>]</span>
+          <%= domain.name %>
+        </div>
 
         <button
           class="btn btn-danger"
-          onclick="deleteDomain('<%= domain %>')">
+          onclick="deleteDomain('<%= domain.name %>')">
           Remove
         </button>
       </div>

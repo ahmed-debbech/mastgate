@@ -1,3 +1,12 @@
 import { NodeCache } from '@cacheable/node-cache'
 
-export const GeneralCache = new NodeCache();
+const GeneralCache = new NodeCache();
+
+export function readAndIncrement(name){
+    let vari = GeneralCache.get(name)
+    GeneralCache.set(name, !vari ? 1 : vari+1)
+}
+
+export function readCache(name){
+    return GeneralCache.get(name)
+}

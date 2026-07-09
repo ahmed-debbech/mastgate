@@ -1,7 +1,7 @@
 import express from 'express'
 import { registerDbRoutes } from './db_api.js';
 import { getAllDomains, getAllRelays } from './db_services.js';
-import { GeneralCache } from './cache.js';
+import { readCache } from './cache.js';
 
 export function startMastgateFace(){
     const app = express()
@@ -13,14 +13,12 @@ export function startMastgateFace(){
 
     app.get('/mastgate', async (req, res) => {
     const dashboardData = {
-        tot_reqs: GeneralCache.get("tot_reqs"),
-        
-        tot_rej: GeneralCache.get("tot_rej"),
-        tot_acc: GeneralCache.get("tot_acc"),
+        tot_reqs: readCache("tot_reqs"),
+        tot_rej: readCache("tot_rej"),
+        tot_acc: readCache("tot_acc"),
+        list_of_relays: (await getAllRelays()).map(name => ({ name, actions: readCache("r_" + name)  || 0 })),
 
-        list_of_relays: await getAllRelays(),
-
-        list_of_allowed_domains: await getAllDomains()
+        list_of_allowed_domains: (await getAllDomains()).map(name => ({ name, actions: readCache("d_" + name) || 0 }))
         };
         res.render("index", dashboardData)
     })
