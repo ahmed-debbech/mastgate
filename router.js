@@ -1,4 +1,4 @@
-import { readAndIncrement } from './cache.js';
+import { readAndIncrement, writeCache } from './cache.js';
 import { isGoingToMastGate, keyIdBelongsToRelay, isOriginalActorDomainAllowed, tryGetKeyIdFromSignatureHeader, isAcceptActivity, getOriginalActorDomain  } from './logic.js';
 import axios from "axios";
 import { bytesToBody, RouterLogger } from './utils.js';
@@ -41,6 +41,7 @@ export async function canPassToProxy(originalReq, bodyStream, res){
                 res.writeHead(200);
                 res.end("OK");
                 readAndIncrement("tot_rej")
+                writeCache("j_"+actorDomain, actorDomain)
                 return false
             } else {
                 logger.setDomain(actorDomain).print("ACCEPT")

@@ -285,11 +285,67 @@ footer{
 
   </div>
 
+  <!-- REJECTED DOMAINS (UI only) -->
+  <div class="panel">
+    <h2>Rejected Domains (seen by relays)</h2>
+
+    <form id="rejectedDomainSearchForm">
+      <input
+        id="rejectedDomainSearch"
+        type="text"
+        placeholder="Search rejected domains..."
+      />
+      <button class="btn" type="button" onclick="document.getElementById('rejectedDomainSearch').value=''; clearSearch();">
+        Clear
+      </button>
+    </form>
+
+    <% list_of_rejected_domains.forEach((domain) => { %>
+      <div id="rej_<%= domain.domain %>" class="item">
+        <div class="title">
+          <%= domain.domain %>
+        </div>
+      </div>
+    <% }) %>
+
+  </div>
+
 </section>
 
 <footer>
   Mastgate - 2026 © All rights reserved
 </footer>
+
+<script>
+
+  var reject_domains = Array.from(document.querySelectorAll('div[id^="rej_"]'))
+
+  function clearSearch(){
+    console.log("Eeded")
+    Array.from(document.querySelectorAll('div[id^="rej_"]')).forEach((e) => {
+      e.style.display = '';
+    });
+  }
+  function search(term){
+    for(let rej of reject_domains){
+      if(rej.id.substring(4).startsWith(term)) {
+        rej.style.display = ''
+      }else{
+        rej.style.display = 'none'
+      }
+    }
+  }
+
+  const el = document.getElementById('rejectedDomainSearch');
+  let t;
+
+  el.addEventListener('input', (e) => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      search(e.target.value)
+    }, 300);
+  });
+</script>
 
 <script>
 async function addRelay(relayDomain) {

@@ -10,3 +10,11 @@ export function readAndIncrement(name){
 export function readCache(name){
     return GeneralCache.get(name)
 }
+
+export function writeCache(name, value) {
+    GeneralCache.set(name, value)
+}
+
+export function readCacheStartWith(name){
+    return GeneralCache.keys().filter(key => key.startsWith(name));
+}
