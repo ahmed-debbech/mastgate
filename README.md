@@ -4,7 +4,7 @@
 </p>
 
 <p align="center" font=19>
-  <strong><span style="font-size: 24px;">Mastgate - Fediverse Relay Filter</span> </string>
+  <strong><span style="font-size: 300%;">Mastgate - Fediverse Relay Filter</span> </string>
 </p>
 
 [![CI](https://github.com/ahmed-debbech/mastgate/actions/workflows/prod.yaml/badge.svg)](https://github.com/ahmed-debbech/mastgate/actions/workflows/prod.yaml)
