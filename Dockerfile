@@ -20,4 +20,4 @@ ENV NODE_ENV=production
 EXPOSE 3102
 
 # Start the application
-CMD ["node", "--env-file=.env" ,"proxy.js"]
+CMD ["node" ,"proxy.js"]
